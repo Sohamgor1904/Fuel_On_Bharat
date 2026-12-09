@@ -7,10 +7,14 @@ body {
 
 @page {
   size: A4;
-  margin: 8mm;
+  margin: 6mm;
 }
 
 @media print {
+  html {
+    font-size: 10.5px !important;
+  }
+
   body {
     background-color: #ffffff;
     color: #0f172a;
@@ -33,45 +37,78 @@ body {
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
-    font-size: 10px !important;
-    line-height: 1.3 !important;
+    font-size: 9.5px !important;
+    line-height: 1.24 !important;
   }
 
   .brief-sheet header {
-    padding-bottom: 8px !important;
+    padding-bottom: 6px !important;
   }
 
   .brief-sheet h2 {
-    font-size: 17px !important;
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+  }
+
+  .brief-sheet header > div:last-child {
+    margin-top: 6px !important;
+    padding: 5px 8px !important;
   }
 
   .brief-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-    margin-top: 10px !important;
+    gap: 10px !important;
+    margin-top: 8px !important;
   }
 
   .brief-grid > div {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px !important;
   }
 
   .brief-section {
     break-inside: avoid;
     page-break-inside: avoid;
-    margin-top: 8px !important;
+    margin-top: 6px !important;
+  }
+
+  .brief-sheet .brief-section p,
+  .brief-sheet .brief-section li,
+  .brief-sheet .brief-section dd,
+  .brief-sheet .brief-section dt {
+    line-height: 1.24 !important;
+  }
+
+  .brief-sheet .brief-section ul,
+  .brief-sheet .brief-section dl {
+    margin-top: 4px !important;
+  }
+
+  .brief-sheet .brief-section li {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
   }
 
   .brief-verify-note {
-    margin-top: 8px !important;
-    padding: 4px 8px !important;
-    font-size: 9.5px !important;
+    margin-top: 6px !important;
+    padding: 3px 6px !important;
+    font-size: 8.5px !important;
   }
 
   .brief-sheet footer {
-    margin-top: 8px !important;
-    padding-top: 8px !important;
-    font-size: 9px !important;
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+    font-size: 8.5px !important;
+  }
+
+  .brief-sheet footer ol {
+    margin-top: 3px !important;
+  }
+
+  .brief-sheet footer li {
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+    line-height: 1.2 !important;
   }
 }
