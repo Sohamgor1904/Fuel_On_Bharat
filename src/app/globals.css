@@ -7,7 +7,7 @@ body {
 
 @page {
   size: A4;
-  margin: 10mm;
+  margin: 8mm;
 }
 
 @media print {
@@ -22,22 +22,56 @@ body {
     display: none !important;
   }
 
+  main {
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+
   .brief-sheet {
     max-width: 100% !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
-    font-size: 11px !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+
+  .brief-sheet header {
+    padding-bottom: 8px !important;
+  }
+
+  .brief-sheet h2 {
+    font-size: 17px !important;
   }
 
   .brief-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 14px !important;
+    gap: 12px !important;
+    margin-top: 10px !important;
+  }
+
+  .brief-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .brief-section {
     break-inside: avoid;
     page-break-inside: avoid;
+    margin-top: 8px !important;
+  }
+
+  .brief-verify-note {
+    margin-top: 8px !important;
+    padding: 4px 8px !important;
+    font-size: 9.5px !important;
+  }
+
+  .brief-sheet footer {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+    font-size: 9px !important;
   }
 }

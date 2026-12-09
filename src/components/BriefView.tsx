@@ -1,3 +1,4 @@
+import { downloadBriefCsv } from "@/lib/exportCsv";
 import type { RetrievalStats, VerifiedBrief } from "@/lib/types";
 
 interface BriefViewProps {
@@ -85,10 +86,17 @@ export function BriefView({ brief, pitchContext, stats }: BriefViewProps) {
           <div className="no-print flex items-center gap-2">
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => downloadBriefCsv(brief)}
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
-              Print / Save PDF
+              Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+            >
+              Export PDF
             </button>
           </div>
         </div>
@@ -353,7 +361,7 @@ export function BriefView({ brief, pitchContext, stats }: BriefViewProps) {
       </section>
 
       {/* Verification Note */}
-      <div className="mt-4 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+      <div className="brief-verify-note mt-4 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span>
             <strong>Verification:</strong>{" "}
