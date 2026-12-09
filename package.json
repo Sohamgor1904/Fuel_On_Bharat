@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "node --test src/lib/verify.test.ts",
     "test:sources": "node scripts/test-sources.mjs"
   },
   "dependencies": {

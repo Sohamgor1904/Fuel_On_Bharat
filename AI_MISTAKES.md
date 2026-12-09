@@ -15,4 +15,9 @@ A running log of real bugs, incorrect assumptions, or wrong outputs encountered 
 ## 3. Phase 2: Deprecated Gemini Model ID (`gemini-2.5-flash` 404 for New Keys)
 - **What went wrong:** `src/lib/agent.ts` initially hardcoded `gemini-2.5-flash`, assuming it was still active for new API keys.
 - **How it was caught:** Running the live Phase 2 test against `/api/test-sources?company=Blue+Dart&withAgent=1` returned HTTP 404 (`models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite`).
-- **How it was fixed:** Updated `GEMINI_MODEL` in `src/lib/agent.ts` to `process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"`.
+- **How it was fixed:** Updated `GEMINI_MODEL` in `src/lib/agent.ts` to `process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"` with a retry fallback to `gemini-3.5-flash`.
+
+## 4. Phase 3: Cross-Line Context Bleed in Office City Verification
+- **What went wrong:** `cityHasOfficeContext` in `src/lib/verify.ts` collapsed all newlines and used a `±180`-character window, allowing `"Corporate Office:"` on one line to falsely validate `"Bengaluru"` and `"Chennai"` inside a `"Customer Care Phone:"` listing two lines below.
+- **How it was caught:** Unit test #7 in `src/lib/verify.test.ts` failed (`[ 'Delhi', 'Bengaluru', 'Chennai' ]` instead of `['Delhi']`).
+- **How it was fixed:** Scoped `cityHasOfficeContext` per line/sentence (`split(/\r?\n|(?<=[.!?])\s+/)`) with a tighter `±90`-character window so unrelated headings cannot bleed across lines.

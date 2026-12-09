@@ -16,7 +16,7 @@ const MAX_PROMPT_CHARS_PER_SOURCE = 12_000;
 
 const EMAIL_REGEX = /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g;
 const PHONE_REGEX =
-  /(?:\+\d{1,3}[\s.-]?|\b1800[\s.-]?|\(\d{2,5}\)[\s.-]?|\b0\d{2,4}[\s.-])\d[\d\s().-]{6,14}\d\b/g;
+  /(?:\+\d{1,3}[\s.-]?\d[\d\s().-]{6,14}\d|\b(?:1800|1860)[\s.-]?\d[\d\s.-]{5,11}\d|\(\d{2,5}\)[\s.-]?\d[\d\s.-]{5,11}\d|\b0\d{2,4}[\s.-]?\d[\d\s.-]{5,10}\d\b|\b0\d{9,10}\b)/g;
 const SOCIAL_URL_REGEX =
   /https?:\/\/(?:www\.)?(?:linkedin\.com\/(?:company|in)\/[^\s"'<>)]+|(?:x\.com|twitter\.com|instagram\.com|facebook\.com|youtube\.com)\/(?!intent|share|sharer)[^\s"'<>)]+)/gi;
 
@@ -86,18 +86,48 @@ export const companyBriefDraftSchema = z.object({
     )
     .max(5),
   contacts: z.object({
-    website: z.string().describe('Official website URL, or "Not publicly listed".'),
+    website: z.object({
+      value: z.string().describe('Official website URL, or "Not publicly listed".'),
+      sourceIds: z.array(z.string()),
+    }),
     emails: z
-      .array(z.string())
-      .describe("Exact email strings chosen ONLY from the provided regex candidate list."),
+      .array(
+        z.object({
+          value: z
+            .string()
+            .describe("Exact email string chosen ONLY from the provided regex candidate list."),
+          sourceIds: z.array(z.string()),
+        })
+      )
+      .describe("Each email with its own supporting sourceIds."),
     phones: z
-      .array(z.string())
-      .describe("Exact phone strings chosen ONLY from the provided regex candidate list."),
-    addresses: z.array(z.string()),
+      .array(
+        z.object({
+          value: z
+            .string()
+            .describe("Exact phone string chosen ONLY from the provided regex candidate list."),
+          sourceIds: z.array(z.string()),
+        })
+      )
+      .describe("Each phone number with its own supporting sourceIds."),
+    addresses: z
+      .array(
+        z.object({
+          value: z.string(),
+          sourceIds: z.array(z.string()),
+        })
+      )
+      .describe("Each physical address with its own supporting sourceIds."),
     socialLinks: z
-      .array(z.string())
-      .describe("Official social profile URLs explicitly present in sources."),
-    sourceIds: z.array(z.string()),
+      .array(
+        z.object({
+          value: z
+            .string()
+            .describe("Official social profile URL explicitly present in sources."),
+          sourceIds: z.array(z.string()),
+        })
+      )
+      .describe("Each social URL with its own supporting sourceIds."),
   }),
   talkingPoints: z
     .array(
@@ -262,8 +292,10 @@ function buildSystemInstruction(pitchContext: string): string {
     "5. Policy limits: NEVER cite AGGREGATOR or LINKEDIN_ONLY sources for contacts. NEVER cite LINKEDIN_ONLY sources for decisionMakers (LinkedIn is allowed ONLY for size and socialLinks).",
     "6. Decision-makers: include ONLY current leaders explicitly tied to the target company in the cited text. Never include former employees or executives of other companies mentioned in an article.",
     "7. Social links: include ONLY URLs explicitly present in the sources or social candidate list.",
-    `8. Talking points: produce exactly 3 tailored to the first-meeting pitch context "${pitchContext}", each grounded in a verified fact from the sources.`,
-    "9. Length limits: overview <= 60 words; locations.offices <= 4; recentNews <= 3 with summary <= 25 words; decisionMakers <= 5; talkingPoints = 3 with pitch <= 35 words.",
+    "8. Locations & offices: include ONLY cities explicitly described as offices, branches, hubs, or centers in the sources. NEVER infer office cities from telephone area codes or customer-service phone lists.",
+    "9. Contacts per-item citations: attach exact sourceIds separately to website, each email, each phone, each address, and each socialLink.",
+    `10. Talking points: produce exactly 3 tailored to the first-meeting pitch context "${pitchContext}", each grounded in a verified fact from the sources.`,
+    "11. Length limits: overview <= 60 words; locations.offices <= 4; recentNews <= 3 with summary <= 25 words; decisionMakers <= 5; talkingPoints = 3 with pitch <= 35 words.",
   ].join("\n");
 }
 

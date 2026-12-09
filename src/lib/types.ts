@@ -97,13 +97,17 @@ export interface BriefDecisionMaker {
   sourceIds: string[];
 }
 
-export interface BriefContacts {
-  website: string;
-  emails: string[];
-  phones: string[];
-  addresses: string[];
-  socialLinks: string[];
+export interface CitedClaimItem {
+  value: string;
   sourceIds: string[];
+}
+
+export interface BriefContacts {
+  website: CitedClaimItem;
+  emails: CitedClaimItem[];
+  phones: CitedClaimItem[];
+  addresses: CitedClaimItem[];
+  socialLinks: CitedClaimItem[];
 }
 
 export interface BriefTalkingPoint {
@@ -126,5 +130,74 @@ export interface CompanyBriefDraft {
   decisionMakers: BriefDecisionMaker[];
   contacts: BriefContacts;
   talkingPoints: BriefTalkingPoint[];
+}
+
+export interface DroppedItem {
+  field: string;
+  value: string;
+  reason: string;
+}
+
+export interface CitedSource {
+  /** Display citation number [1], [2], ... assigned only to sources actually cited. */
+  number: number;
+  /** Original Stage 2 source ID (e.g. "S1"). */
+  id: string;
+  title: string;
+  url: string;
+  domain: string;
+  tier: SourceTier;
+  publishedDate: string | null;
+}
+
+export interface VerifiedTextField {
+  text: string;
+  citations: number[];
+}
+
+export interface VerifiedClaimItem {
+  value: string;
+  citations: number[];
+}
+
+export interface VerifiedBrief {
+  resolvedEntity: {
+    name: string;
+    domain: string;
+    note: string;
+  };
+  overview: VerifiedTextField;
+  size: VerifiedTextField;
+  locations: {
+    headquarters: string;
+    offices: string[];
+    citations: number[];
+  };
+  recentNews: Array<{
+    headline: string;
+    date: string;
+    summary: string;
+    citations: number[];
+  }>;
+  decisionMakers: Array<{
+    name: string;
+    role: string;
+    citations: number[];
+  }>;
+  contacts: {
+    website: VerifiedClaimItem;
+    emails: VerifiedClaimItem[];
+    phones: VerifiedClaimItem[];
+    addresses: VerifiedClaimItem[];
+    socialLinks: VerifiedClaimItem[];
+  };
+  talkingPoints: Array<{
+    angle: string;
+    pitch: string;
+    groundedInFact: string;
+    citations: number[];
+  }>;
+  citedSources: CitedSource[];
+  dropped: DroppedItem[];
 }
 
