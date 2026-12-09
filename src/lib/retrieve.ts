@@ -50,6 +50,8 @@ const AGGREGATOR_DOMAINS = new Set([
   "bizkonnect.ai",
   "graphiq.ai",
   "askcyborg.com",
+  "tavily.com",
+  "trackingi.com",
   "linkedin.com",
   "facebook.com",
   "instagram.com",
@@ -587,6 +589,72 @@ function computeRankScore(
 }
 
 /**
+ * Strips repeated navigation/menu/footer lines from official pages before passing text to the LLM.
+ * Keeps the raw `text` field intact for the Stage 4 verifier.
+ */
+function buildCleanedLlmText(sources: SourceDocument[]): void {
+  const officialSources = sources.filter((s) => s.tier === "official");
+
+  // Count lines appearing across 2+ official pages (shared header/nav/footer items).
+  const linePageCounts = new Map<string, number>();
+  for (const src of officialSources) {
+    const seenInPage = new Set<string>();
+    for (const rawLine of src.text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (line.length >= 2 && line.length <= 140) {
+        seenInPage.add(line);
+      }
+    }
+    for (const line of seenInPage) {
+      linePageCounts.set(line, (linePageCounts.get(line) ?? 0) + 1);
+    }
+  }
+
+  const sharedNavLines = new Set<string>();
+  if (officialSources.length >= 2) {
+    for (const [line, count] of linePageCounts.entries()) {
+      if (count >= 2) {
+        sharedNavLines.add(line);
+      }
+    }
+  }
+
+  for (const src of sources) {
+    if (src.tier !== "official") {
+      src.llmText = src.text;
+      continue;
+    }
+
+    const lines = src.text.split(/\r?\n/);
+    const perPageCounts = new Map<string, number>();
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (line.length >= 2 && line.length <= 80) {
+        perPageCounts.set(line, (perPageCounts.get(line) ?? 0) + 1);
+      }
+    }
+
+    const kept: string[] = [];
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        if (kept.length > 0 && kept[kept.length - 1] !== "") {
+          kept.push("");
+        }
+        continue;
+      }
+      if (sharedNavLines.has(line)) continue;
+      if ((perPageCounts.get(line) ?? 0) >= 3) continue;
+      kept.push(line);
+    }
+
+    const cleaned = kept.join("\n").trim();
+    // Fall back to original text if stripping was overly aggressive on a minimal page.
+    src.llmText = cleaned.length >= 100 ? cleaned : src.text;
+  }
+}
+
+/**
  * Stage 2: Deduplicates search results, identifies the official domain,
  * enriches key company pages via Tavily Extract (with SSRF-safe cheerio fallback),
  * ranks sources (official -> credible -> aggregator), and assigns S1..Sn IDs.
@@ -705,8 +773,11 @@ export async function executeRetrievalStage(
       publishedDate: item.publishedDate,
       tier,
       isAggregator: tier === "aggregator",
+      isLinkedIn:
+        item.domain === "linkedin.com" || item.domain.endsWith(".linkedin.com"),
       matchedCategories: item.matchedCategories as QueryCategory[],
       text: fullText,
+      llmText: fullText,
       extractionMethod: usedTavilyExtract
         ? "tavily_extract"
         : usedCheerio
@@ -714,6 +785,8 @@ export async function executeRetrievalStage(
           : "tavily_search",
     };
   });
+
+  buildCleanedLlmText(sources);
 
   const stats: RetrievalStats = {
     queriesPlanned: plannedQueries.length,

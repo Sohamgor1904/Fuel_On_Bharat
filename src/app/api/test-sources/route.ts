@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { synthesizeBrief } from "@/lib/agent";
 import { executeRetrievalStage } from "@/lib/retrieve";
 import { executeSearchStage } from "@/lib/search";
 
@@ -28,6 +29,7 @@ export async function GET(request: NextRequest) {
   const companiesParam = searchParams.get("companies")?.trim();
   const hint = searchParams.get("hint")?.trim() || undefined;
   const includeFullText = searchParams.get("full") === "1";
+  const withAgent = searchParams.get("withAgent") === "1";
 
   let companies: string[];
   if (singleCompany) {
@@ -63,12 +65,30 @@ export async function GET(request: NextRequest) {
         hint
       );
 
+      let agentResult:
+        | { draft: unknown; candidates: unknown }
+        | undefined;
+      if (withAgent) {
+        agentResult = await synthesizeBrief({
+          companyName,
+          hint,
+          officialDomain: retrieval.officialDomain,
+          sources: retrieval.sources,
+        });
+      }
+
       results.push({
         companyName,
         officialDomain: retrieval.officialDomain,
         stats: retrieval.stats,
         warnings: retrieval.warnings,
         plannedQueries: retrieval.plannedQueries,
+        ...(agentResult
+          ? {
+              candidates: agentResult.candidates,
+              draft: agentResult.draft,
+            }
+          : {}),
         sources: retrieval.sources.map((src) => ({
           id: src.id,
           tier: src.tier,

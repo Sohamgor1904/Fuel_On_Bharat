@@ -39,9 +39,13 @@ export interface SourceDocument {
   tier: SourceTier;
   /** True when the domain is a business directory/aggregator (never use for contact details). */
   isAggregator: boolean;
+  /** True for LinkedIn URLs (allowed only for company size and socialLinks, never contacts or decisionMakers). */
+  isLinkedIn: boolean;
   matchedCategories: QueryCategory[];
-  /** Full extracted text preserved for Stage 3 synthesis and Stage 4 verification. */
+  /** Full extracted text preserved for Stage 4 deterministic verification. */
   text: string;
+  /** Cleaned text (repeated official nav/menu lines stripped) passed to Stage 3 LLM synthesis. */
+  llmText: string;
   extractionMethod: "tavily_search" | "tavily_extract" | "cheerio_fallback";
 }
 
@@ -62,3 +66,65 @@ export interface RetrievalOutput {
   stats: RetrievalStats;
   warnings: string[];
 }
+
+export interface ContactCandidates {
+  emails: Array<{ value: string; sourceIds: string[] }>;
+  phones: Array<{ value: string; sourceIds: string[] }>;
+  socialLinks: Array<{ value: string; sourceIds: string[] }>;
+}
+
+export interface BriefTextField {
+  text: string;
+  sourceIds: string[];
+}
+
+export interface BriefLocations {
+  headquarters: string;
+  offices: string[];
+  sourceIds: string[];
+}
+
+export interface BriefNewsItem {
+  headline: string;
+  date: string;
+  summary: string;
+  sourceIds: string[];
+}
+
+export interface BriefDecisionMaker {
+  name: string;
+  role: string;
+  sourceIds: string[];
+}
+
+export interface BriefContacts {
+  website: string;
+  emails: string[];
+  phones: string[];
+  addresses: string[];
+  socialLinks: string[];
+  sourceIds: string[];
+}
+
+export interface BriefTalkingPoint {
+  angle: string;
+  pitch: string;
+  groundedInFact: string;
+  sourceIds: string[];
+}
+
+export interface CompanyBriefDraft {
+  resolvedEntity: {
+    name: string;
+    domain: string;
+    note: string;
+  };
+  overview: BriefTextField;
+  size: BriefTextField;
+  locations: BriefLocations;
+  recentNews: BriefNewsItem[];
+  decisionMakers: BriefDecisionMaker[];
+  contacts: BriefContacts;
+  talkingPoints: BriefTalkingPoint[];
+}
+
